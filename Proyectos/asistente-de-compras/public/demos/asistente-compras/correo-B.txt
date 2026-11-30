@@ -1,0 +1,12 @@
+De: ventas@cartonajes-anaga.example
+Asunto: Presupuesto cajas 30x20x15
+
+Hola:
+Le confirmamos precio para la caja de cartón 30×20×15 cm.
+Precio: 4,50 € por unidad.
+Pedido en múltiplos de 12 unidades.
+Portes incluidos.
+Entrega: miércoles 2 de diciembre de 2026.
+
+Un saludo,
+Cartonajes Anaga (empresa ficticia de demostración)

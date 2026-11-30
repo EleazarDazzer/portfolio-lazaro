@@ -1,0 +1,10 @@
+import { HeadContent, Outlet, Scripts, createRootRoute } from "@tanstack/react-router";
+import stylesheet from "../styles.css?url";
+
+export const Route = createRootRoute({
+  head: () => ({
+    meta: [{ charSet: "utf-8" }, { name: "viewport", content: "width=device-width, initial-scale=1" }, { title: "Asistente de compras · Lázaro Díaz Montelongo" }],
+    links: [{ rel: "stylesheet", href: stylesheet }],
+  }),
+  component: () => <html lang="es"><head><HeadContent /></head><body><Outlet /><Scripts /></body></html>,
+});
