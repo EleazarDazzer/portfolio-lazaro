@@ -2,6 +2,7 @@ import { afterEach, test } from "node:test";
 import { strictEqual, deepStrictEqual, rejects } from "node:assert";
 import { geminiJson, hasGeminiKey } from "./gemini.server";
 
+process.env.GEMINI_QUOTA_DB = ":memory:";
 const realFetch = globalThis.fetch;
 const realKey = process.env["GEMINI_API_KEY"];
 afterEach(() => { globalThis.fetch = realFetch; if (realKey === undefined) delete process.env["GEMINI_API_KEY"]; else process.env["GEMINI_API_KEY"] = realKey; });

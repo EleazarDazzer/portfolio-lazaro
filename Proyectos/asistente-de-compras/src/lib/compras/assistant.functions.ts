@@ -34,7 +34,7 @@ async function guarded<T>(fn: () => Promise<T>): Promise<AiResult<T>> {
   const limited = rateLimit(getRequestIP({ xForwardedFor: true }) ?? "anon");
   if (limited) return { ok: false, error: limited };
   try { return { ok: true, data: await fn() }; }
-  catch (e) { console.error("assistant", e); if (e instanceof Error && e.message === "BUSY") return { ok: false, error: "Gemini está saturado en este momento. Vuelve a intentarlo en unos segundos; la calculadora sigue funcionando." }; return { ok: false, error: "No se pudo interpretar con IA. Revisa el documento o usa la calculadora." }; }
+  catch (e) { if (e instanceof Error && e.message === "QUOTA") return { ok: false, error: "Se ha alcanzado la cuota por hora. La calculadora sigue disponible." }; if (e instanceof Error && e.message === "BUSY") return { ok: false, error: "Gemini está saturado en este momento. Vuelve a intentarlo en unos segundos; la calculadora sigue funcionando." }; return { ok: false, error: "No se pudo interpretar con IA. Revisa el documento o usa la calculadora." }; }
 }
 
 const EXTRACT_SYS = `Extraes datos de presupuestos de compra en español. Devuelve SOLO lo que aparece en el documento; no inventes.
@@ -49,7 +49,8 @@ const EXTRACT_SCHEMA = { type: "OBJECT", properties: {
 export const extractQuote = createServerFn({ method: "POST" })
   .inputValidator((d) => z.union([
     z.object({ kind: z.literal("text"), text: z.string().min(10).max(6000) }),
-    z.object({ kind: z.literal("pdf"), base64: z.string().min(10).max(1_400_000) }),
+    // Comprueba la codificación y la cabecera antes de enviar el documento.
+    z.object({ kind: z.literal("pdf"), base64: z.string().min(10).max(1_400_000).regex(/^[A-Za-z0-9+/]+={0,2}$/).refine(value => value.length % 4 === 0 && /^JVBERi[0-3]/.test(value)) }),
   ]).parse(d))
   .handler(async ({ data }) => guarded<Extracted>(async () => {
     const part = data.kind === "text" ? { text: `DOCUMENTO:\n"""${data.text}"""` } : { inline_data: { mime_type: "application/pdf", data: data.base64 } };

@@ -351,6 +351,11 @@ let curModule='pos', guided=false, guideSteps=[];
 
 const $=id=>document.getElementById(id);
 const eur=n=>n.toLocaleString('es-ES',{minimumFractionDigits:2,maximumFractionDigits:2})+' €';
+// Escapa texto del usuario al dibujar tablas y atributos HTML entre comillas.
+function escapeHtml(value) {
+  const entities = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+  return String(value).replace(/[&<>"']/g, character => entities[character]);
+}
 function toast(m,t){const x=$('toast');x.textContent=m;x.className='toast show'+(t?' '+t:'');setTimeout(()=>x.className='toast',2400);}
 
 /* DATE HELPERS — un solo criterio en toda la app. Hoy simulado = 06/2026 */
@@ -403,7 +408,7 @@ function renderPOS(){
       <div class="pos-main">
         <div class="pos-search">
           <label class="sr" for="posSearch">Buscar artículo</label><span class="sicon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></span>
-          <input class="search" id="posSearch" type="search" enterkeyhint="search" placeholder="Nombre, CN o principio activo…" autocomplete="off" value="${posQuery}">
+          <input class="search" id="posSearch" type="search" enterkeyhint="search" placeholder="Nombre, CN o principio activo…" autocomplete="off" value="${escapeHtml(posQuery)}">
           <button class="btn pri" onclick="doSearch()">Buscar</button>
         </div>
         <div class="cat-note"><span id="resCount" aria-live="polite"></span><span>Imágenes ilustrativas</span>
@@ -412,7 +417,7 @@ function renderPOS(){
       </div>
       <div class="pos-side">
         <div class="cust-box ${curClient?'set':''}" id="custBox" onclick="openClientPicker()">
-          ${curClient?`<span>👤 <b>${curClient.name}</b> · ${curClient.points} pts · ${curClient.rx}</span><span style="color:var(--green)">Cambiar</span>`:'<span>👤 Cliente: <b>Anónimo</b></span><span style="color:var(--green)">Asignar</span>'}
+          ${curClient?`<span>👤 <b>${escapeHtml(curClient.name)}</b> · ${curClient.points} pts · ${escapeHtml(curClient.rx)}</span><span style="color:var(--green)">Cambiar</span>`:'<span>👤 Cliente: <b>Anónimo</b></span><span style="color:var(--green)">Asignar</span>'}
         </div>
         <div class="ticket" id="ticketBox" tabindex="-1">
           <div class="ticket-hd"><b>Ticket de venta</b><span class="mono" id="ticketCount">0 líneas</span></div>
@@ -522,7 +527,7 @@ function openCotejo(total,rxItems){
   $('modal').innerHTML=`
     <div class="modal-hd purple">Cotejo de receta electrónica</div>
     <div class="modal-bd">
-      <div class="hint" style="margin-bottom:14px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/></svg> Inserte la tarjeta sanitaria de <b>${curClient.name}</b> (${curClient.rx}${curClient.pensionista?' · pensionista':''}) y coteje las prescripciones activas.</div>
+      <div class="hint" style="margin-bottom:14px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/></svg> Inserte la tarjeta sanitaria de <b>${escapeHtml(curClient.name)}</b> (${escapeHtml(curClient.rx)}${curClient.pensionista?' · pensionista':''}) y coteje las prescripciones activas.</div>
       <div id="cardStep"><button class="btn pri" style="width:100%" onclick="readCard()">💳 Leer tarjeta sanitaria</button></div>
       <div id="rxList" style="display:none;margin-top:12px"></div>
     </div>
@@ -531,7 +536,7 @@ function openCotejo(total,rxItems){
 }
 function readCard(){
   const rxItems=window._cotejoItems;const rate=copagoRate(curClient);
-  $('cardStep').innerHTML=`<div style="color:var(--green);font-weight:600;font-size:13px">✓ Tarjeta leída · ${curClient.name} (${curClient.rx}) · aportación ${Math.round(rate*100)}%</div>`;
+  $('cardStep').innerHTML=`<div style="color:var(--green);font-weight:600;font-size:13px">✓ Tarjeta leída · ${escapeHtml(curClient.name)} (${escapeHtml(curClient.rx)}) · aportación ${Math.round(rate*100)}%</div>`;
   const box=$('rxList');box.style.display='';
   box.innerHTML=`<div style="font-size:11px;font-weight:600;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.03em;margin-bottom:8px">Prescripciones activas — marque las dispensadas</div>`+
     rxItems.map(t=>`<div class="cotejo-rx sel" data-cn="${t.cn}" onclick="toggleRx('${t.cn}')"><div class="ck">✓</div><div style="flex:1"><b style="font-size:12.5px">${t.name}</b><br><span style="font-size:11px;color:var(--ink-dim)">${t.pa} · ${t.qty} envase(s) · PVP ${eur(t.pvp*t.qty)} → paga ${eur(t.pvp*t.qty*rate)}</span></div></div>`).join('');
@@ -552,7 +557,7 @@ function openPay(total){
   $('modal').innerHTML=`
     <div class="modal-hd">Cobro · ${eur(total)}</div>
     <div class="modal-bd">
-      <div class="field"><label>Cliente</label><div style="padding:6px 0;font-weight:600">${curClient?curClient.name+' · '+curClient.points+' pts':'Anónimo'}</div></div>
+      <div class="field"><label>Cliente</label><div style="padding:6px 0;font-weight:600">${curClient?escapeHtml(curClient.name)+' · '+curClient.points+' pts':'Anónimo'}</div></div>
       ${ch.financed>0?`<div class="hint" style="margin-bottom:12px;background:var(--purple-bg);border-color:var(--purple)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg> <span><b>Receta financiada</b> · PVP recetas ${eur(ch.rxPvp)}<br>Aportación paciente (${Math.round(ch.rate*100)}%): <b>${eur(ch.rxPvp*ch.rate)}</b> · Financia el SNS: <b>${eur(ch.financed)}</b><br>Se liquidará al organismo en el bloque ${rxBlock.id}.</span></div>`:''}
       <label style="font-size:11px;font-weight:600;color:var(--ink-soft);text-transform:uppercase">Forma de pago</label>
       <div class="pay-grid" id="payGrid">
@@ -594,7 +599,7 @@ function openClientPicker(){
   showModal();filterCli();
 }
 function filterCli(){const q=($('cliSearch').value||'').toLowerCase();
-  $('cliList').innerHTML=clients.filter(c=>c.name.toLowerCase().includes(q)||c.dni.toLowerCase().includes(q)).map(c=>`<div onclick="setClient('${c.id}')" style="padding:10px 12px;border:1px solid var(--line-soft);border-radius:8px;margin-bottom:6px;cursor:pointer;display:flex;justify-content:space-between" onmouseover="this.style.background='var(--green-pale)'" onmouseout="this.style.background='#fff'"><span><b>${c.name}</b><br><span style="font-size:11px;color:var(--ink-dim)" class="mono">${c.dni} · ${c.rx}</span></span><span style="text-align:right;font-size:11px"><b style="color:var(--green)">${c.points} pts</b>${c.debt>0?'<br><span style="color:var(--red)">Debe '+eur(c.debt)+'</span>':''}</span></div>`).join('');}
+  $('cliList').innerHTML=clients.filter(c=>c.name.toLowerCase().includes(q)||c.dni.toLowerCase().includes(q)).map(c=>`<div onclick="setClient('${c.id}')" style="padding:10px 12px;border:1px solid var(--line-soft);border-radius:8px;margin-bottom:6px;cursor:pointer;display:flex;justify-content:space-between" onmouseover="this.style.background='var(--green-pale)'" onmouseout="this.style.background='#fff'"><span><b>${escapeHtml(c.name)}</b><br><span style="font-size:11px;color:var(--ink-dim)" class="mono">${escapeHtml(c.dni)} · ${escapeHtml(c.rx)}</span></span><span style="text-align:right;font-size:11px"><b style="color:var(--green)">${c.points} pts</b>${c.debt>0?'<br><span style="color:var(--red)">Debe '+eur(c.debt)+'</span>':''}</span></div>`).join('');}
 function setClient(id){curClient=id?clients.find(c=>c.id===id):null;closeModal();if(curModule==='pos')renderPOS();if(guided)checkGuide();}
 function openNewClient(){
   $('modal').innerHTML=`<div class="modal-hd">Nuevo cliente</div>
@@ -618,7 +623,7 @@ function openEncargo(cn){const m=meds.find(x=>x.cn===cn);
   $('modal').innerHTML=`<div class="modal-hd amber">Crear encargo</div>
     <div class="modal-bd"><div class="hint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg> <b>${m.name}</b> está sin stock. Cree un encargo para avisar al cliente cuando llegue del proveedor.</div>
       <div class="field"><label>Artículo</label><div style="padding:6px 0;font-weight:600">${m.name}</div></div>
-      <div class="field"><label>Cliente</label><div style="padding:6px 0">${curClient?curClient.name:'Anónimo — recomendable asignar cliente'}</div></div>
+      <div class="field"><label>Cliente</label><div style="padding:6px 0">${curClient?escapeHtml(curClient.name):'Anónimo — recomendable asignar cliente'}</div></div>
       <div class="field"><label>Unidades</label><input id="encQty" type="number" value="1" min="1" style="width:90px"></div></div>
     <div class="modal-ft"><button class="btn" onclick="closeModal()">Cancelar</button><button class="btn pri" onclick="saveEncargo('${cn}')">Crear encargo</button></div>`;
   showModal();
@@ -634,7 +639,7 @@ function renderClientes(){
 }
 function renderCliTable(){const q=($('cliF')?.value||'').toLowerCase();
   $('cliTable').innerHTML=`<thead><tr><th>ID</th><th>Nombre</th><th>DNI/CIF</th><th>Teléfono</th><th>Tipo receta</th><th class="num">Puntos</th><th class="num">Deuda</th><th></th></tr></thead>
-   <tbody>${clients.filter(c=>c.name.toLowerCase().includes(q)||c.dni.toLowerCase().includes(q)).map(c=>`<tr style="cursor:pointer" onclick="openClientProfile('${c.id}')"><td class="mono" style="color:var(--ink-dim)">${c.id}</td><td><b>${c.name}</b></td><td class="mono">${c.dni}</td><td class="mono">${c.phone}</td><td>${c.rx}${c.pensionista?' · pens.':''}</td><td class="num"><b style="color:var(--green)">${c.points}</b></td><td class="num" style="${c.debt>0?'color:var(--red);font-weight:700':''}">${eur(c.debt)}</td><td style="color:var(--green);font-weight:600">Ver ficha ▸</td></tr>`).join('')}</tbody>`;}
+   <tbody>${clients.filter(c=>c.name.toLowerCase().includes(q)||c.dni.toLowerCase().includes(q)).map(c=>`<tr style="cursor:pointer" onclick="openClientProfile('${c.id}')"><td class="mono" style="color:var(--ink-dim)">${c.id}</td><td><b>${escapeHtml(c.name)}</b></td><td class="mono">${escapeHtml(c.dni)}</td><td class="mono">${escapeHtml(c.phone)}</td><td>${escapeHtml(c.rx)}${c.pensionista?' · pens.':''}</td><td class="num"><b style="color:var(--green)">${c.points}</b></td><td class="num" style="${c.debt>0?'color:var(--red);font-weight:700':''}">${eur(c.debt)}</td><td style="color:var(--green);font-weight:600">Ver ficha ▸</td></tr>`).join('')}</tbody>`;}
 
 function openClientProfile(id){
   const c=clients.find(x=>x.id===id);if(!c)return;
@@ -645,14 +650,14 @@ function openClientProfile(id){
     <div class="grid2" style="align-items:start">
       <div class="card">
         <div style="display:flex;align-items:center;gap:14px;margin-bottom:16px">
-          <div style="width:54px;height:54px;border-radius:14px;background:var(--green-pale);display:grid;place-items:center;font-size:24px;color:var(--green);font-weight:700">${c.name.charAt(0)}</div>
-          <div><div style="font-size:18px;font-weight:700">${c.name}</div><div style="font-size:12px;color:var(--ink-dim)" class="mono">${c.id} · ${c.dni}</div></div>
+          <div style="width:54px;height:54px;border-radius:14px;background:var(--green-pale);display:grid;place-items:center;font-size:24px;color:var(--green);font-weight:700">${escapeHtml(c.name.charAt(0))}</div>
+          <div><div style="font-size:18px;font-weight:700">${escapeHtml(c.name)}</div><div style="font-size:12px;color:var(--ink-dim)" class="mono">${c.id} · ${escapeHtml(c.dni)}</div></div>
         </div>
         <table style="font-size:12.5px"><tbody>
-          <tr><td style="color:var(--ink-dim);width:42%">Teléfono</td><td class="mono">${c.phone}</td></tr>
+          <tr><td style="color:var(--ink-dim);width:42%">Teléfono</td><td class="mono">${escapeHtml(c.phone)}</td></tr>
           <tr><td style="color:var(--ink-dim)">Fecha nac.</td><td class="mono">${c.birth}</td></tr>
-          <tr><td style="color:var(--ink-dim)">Dirección</td><td>${c.addr}</td></tr>
-          <tr><td style="color:var(--ink-dim)">Tipo de receta</td><td><b>${c.rx}</b>${c.pensionista?' · pensionista':''} <span style="color:var(--ink-dim)">(aportación ${Math.round(copagoRate(c)*100)}%)</span></td></tr>
+          <tr><td style="color:var(--ink-dim)">Dirección</td><td>${escapeHtml(c.addr)}</td></tr>
+          <tr><td style="color:var(--ink-dim)">Tipo de receta</td><td><b>${escapeHtml(c.rx)}</b>${c.pensionista?' · pensionista':''} <span style="color:var(--ink-dim)">(aportación ${Math.round(copagoRate(c)*100)}%)</span></td></tr>
           <tr><td style="color:var(--ink-dim)">Alergias</td><td style="${c.alergias!=='—'?'color:var(--red);font-weight:600':''}">${c.alergias}</td></tr>
           <tr><td style="color:var(--ink-dim)">Tratamientos crónicos</td><td>${c.cronicos.length?c.cronicos.join(', '):'—'}</td></tr>
         </tbody></table>
@@ -679,9 +684,9 @@ function openClientProfile(id){
 function useClientInSale(id){curClient=clients.find(x=>x.id===id);toast('✓ '+curClient.name+' asignado a la venta');nav('pos');}
 function editClient(id){const c=clients.find(x=>x.id===id);
   $('modal').innerHTML=`<div class="modal-hd">Editar cliente</div><div class="modal-bd">
-    <div class="field"><label>Nombre completo</label><input id="ecName" value="${c.name}"></div>
-    <div class="field"><label>Teléfono</label><input id="ecPhone" value="${c.phone}"></div>
-    <div class="field"><label>Dirección</label><input id="ecAddr" value="${c.addr}"></div>
+    <div class="field"><label>Nombre completo</label><input id="ecName" value="${escapeHtml(c.name)}"></div>
+    <div class="field"><label>Teléfono</label><input id="ecPhone" value="${escapeHtml(c.phone)}"></div>
+    <div class="field"><label>Dirección</label><input id="ecAddr" value="${escapeHtml(c.addr)}"></div>
     <div class="field"><label>Tipo de receta</label><select id="ecRx"><option ${c.rx==='SAS'?'selected':''}>SAS</option><option ${c.rx==='MUFACE'?'selected':''}>MUFACE</option><option ${c.rx==='Privada'?'selected':''}>Privada</option><option ${c.rx==='Residencia'?'selected':''}>Residencia</option></select></div>
     <div class="field"><label><input type="checkbox" id="ecPens" ${c.pensionista?'checked':''} style="width:auto;margin-right:6px">Pensionista (aportación reducida)</label></div>
     </div><div class="modal-ft"><button class="btn" onclick="closeModal()">Cancelar</button><button class="btn pri" onclick="saveEdit('${id}')">Guardar</button></div>`;showModal();}
@@ -718,7 +723,7 @@ function renderAlTable(){
    return`<tr>
      <td class="mono" style="color:var(--ink-dim)">${m.cn}</td>
      <td><div class="artcell">${thumb(m.cn,'sm')}<div><b>${m.name}</b> ${m.rx?'<span class="tag rx">℞</span>':''}<br><span style="font-size:10.5px;color:var(--ink-dim)">${m.pa} · ${m.loc}</span></div></div></td>
-     <td>${m.lots.length?m.lots.map(l=>`<div class="lot-row"><span style="${isExpired(l.exp)?'color:var(--red)':isSoon(l.exp)?'color:var(--amber)':''}">${l.lote} · ${l.exp}</span><span>${l.qty} u</span></div>`).join(''):'<span style="color:var(--ink-dim);font-size:11px">sin existencias</span>'}</td>
+     <td>${m.lots.length?m.lots.map(l=>`<div class="lot-row"><span style="${isExpired(l.exp)?'color:var(--red)':isSoon(l.exp)?'color:var(--amber)':''}">${escapeHtml(l.lote)} · ${escapeHtml(l.exp)}</span><span>${l.qty} u</span></div>`).join(''):'<span style="color:var(--ink-dim);font-size:11px">sin existencias</span>'}</td>
      <td class="num" style="${stockOf(m)<=m.min?'color:var(--amber);font-weight:700':''}">${stockOf(m)}</td>
      <td class="num" style="color:var(--ink-dim)">${m.min}</td><td class="num">${eur(m.pvp)}</td><td class="num" style="color:var(--ink-dim)">${m.iva}%</td><td>${flT}</td></tr>`;}).join('')}</tbody>`;
 }
@@ -731,7 +736,7 @@ function renderPedidos(){
     ${encPend.length?`<div class="card" style="margin-bottom:14px;border-color:var(--amber)">
       <b style="font-size:14px;color:var(--amber)">📋 Encargos de clientes (${encPend.length})</b>
       <table style="margin-top:10px"><thead><tr><th>Ref.</th><th>Artículo</th><th>Cliente</th><th class="num">Uds</th><th>Fecha</th></tr></thead>
-      <tbody>${encPend.map(e=>`<tr><td class="mono">${e.id}</td><td><b>${e.name}</b></td><td>${e.client}</td><td class="num">${e.qty}</td><td class="mono">${e.date}</td></tr>`).join('')}</tbody></table>
+      <tbody>${encPend.map(e=>`<tr><td class="mono">${e.id}</td><td><b>${e.name}</b></td><td>${escapeHtml(e.client)}</td><td class="num">${e.qty}</td><td class="mono">${e.date}</td></tr>`).join('')}</tbody></table>
       <div style="font-size:11px;color:var(--ink-dim);margin-top:8px">Los encargos se incorporan automáticamente al pedido del proveedor.</div></div>`:''}
     <div class="hint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg> Propuesta automática por stock mínimo y cobertura. Ajuste cantidades, elija proveedor y envíe el pedido electrónico.</div>
     <div class="filters"><label style="font-size:12px;font-weight:600">Proveedor:</label><select id="provSel">${providers.map(p=>`<option value="${p.id}">${p.name} (${p.type})</option>`).join('')}</select><span style="margin-left:auto;font-size:12px;color:var(--ink-dim)">${prop.length} referencias propuestas</span></div>
@@ -779,7 +784,7 @@ function renderRecetas(){
       <div class="kpi b"><div class="lbl">Importe a liquidar</div><div class="val" style="font-size:22px">${eur(rxBlock.importe)}</div><div class="sub">bloque abierto</div></div>
       <div class="kpi a"><div class="lbl">Dispensadas hoy aquí</div><div class="val">${rxDispensedToday.length}</div><div class="sub">en esta sesión</div></div>
     </div>
-    ${rxDispensedToday.length?`<div class="card" style="margin-bottom:14px"><b style="font-size:13px">Recetas dispensadas en esta sesión</b><table style="margin-top:8px"><thead><tr><th>Hora</th><th>Medicamento</th><th>Paciente</th></tr></thead><tbody>${rxDispensedToday.slice().reverse().map(r=>`<tr><td class="mono">${r.time}</td><td><b>${r.name}</b></td><td>${r.client}</td></tr>`).join('')}</tbody></table></div>`:''}
+    ${rxDispensedToday.length?`<div class="card" style="margin-bottom:14px"><b style="font-size:13px">Recetas dispensadas en esta sesión</b><table style="margin-top:8px"><thead><tr><th>Hora</th><th>Medicamento</th><th>Paciente</th></tr></thead><tbody>${rxDispensedToday.slice().reverse().map(r=>`<tr><td class="mono">${r.time}</td><td><b>${r.name}</b></td><td>${escapeHtml(r.client)}</td></tr>`).join('')}</tbody></table></div>`:''}
     <div class="scrollbox"><table><thead><tr><th>Bloque</th><th>Organismo</th><th class="num">Recetas</th><th class="num">Importe</th><th>Estado</th><th></th></tr></thead>
       <tbody>${blocks.map(b=>`<tr><td class="mono"><b>${b.id}</b></td><td>${b.org}</td><td class="num">${b.recetas}</td><td class="num"><b>${eur(b.importe)}</b></td><td>${b.estado==='Abierto'?'<span class="tag ok">Abierto</span>':'<span class="tag iva">Liquidado</span>'}</td><td>${b.estado==='Abierto'?`<button class="btn" style="padding:5px 10px" onclick="liquidar('${b.id}')">Liquidar ▸</button>`:''}</td></tr>`).join('')}</tbody></table></div>`;
 }
@@ -801,7 +806,7 @@ function renderCaja(){
         <button class="btn pri" style="width:100%;margin-top:8px" onclick="toast('Cierre de caja realizado · '+ticketsToday+' tickets')">🔒 Cerrar caja del turno</button></div></div>
     <div class="card"><h3 style="font-size:15px;margin-bottom:14px">Últimas ventas <span style="font-weight:400;font-size:12px;color:var(--ink-dim)">— puede devolver una venta</span></h3>
       <div style="max-height:380px;overflow-y:auto">${salesLog.length?`<table><thead><tr><th>Hora</th><th>Cliente</th><th>Pago</th><th class="num">Total</th><th></th></tr></thead>
-        <tbody>${salesLog.slice().reverse().map(s=>`<tr style="${s.cancelled?'opacity:.5':''}"><td class="mono">${s.time}</td><td>${s.client}</td><td>${s.pay==='efectivo'?'💵':'💳'}</td><td class="num"><b>${eur(s.total)}</b></td><td>${s.cancelled?'<span class="tag" style="background:var(--red-bg);color:var(--red)">Devuelta</span>':`<button class="btn danger" style="padding:4px 9px;font-size:11px" onclick="devolver('${s.id}')">Devolver</button>`}</td></tr>`).join('')}</tbody></table>`:'<div style="text-align:center;color:var(--ink-dim);padding:40px">Aún no hay ventas en este turno.<br>Realice ventas en <a onclick="nav(\'pos\')" style="color:var(--green);cursor:pointer;font-weight:600">Dispensación</a>.</div>'}</div></div></div>`;
+        <tbody>${salesLog.slice().reverse().map(s=>`<tr style="${s.cancelled?'opacity:.5':''}"><td class="mono">${s.time}</td><td>${escapeHtml(s.client)}</td><td>${s.pay==='efectivo'?'💵':'💳'}</td><td class="num"><b>${eur(s.total)}</b></td><td>${s.cancelled?'<span class="tag" style="background:var(--red-bg);color:var(--red)">Devuelta</span>':`<button class="btn danger" style="padding:4px 9px;font-size:11px" onclick="devolver('${s.id}')">Devolver</button>`}</td></tr>`).join('')}</tbody></table>`:'<div style="text-align:center;color:var(--ink-dim);padding:40px">Aún no hay ventas en este turno.<br>Realice ventas en <a onclick="nav(\'pos\')" style="color:var(--green);cursor:pointer;font-weight:600">Dispensación</a>.</div>'}</div></div></div>`;
   cuadre();
 }
 function devolver(id){const s=salesLog.find(x=>x.id===id);if(!s||s.cancelled)return;

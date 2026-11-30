@@ -34,3 +34,7 @@ El servidor de la compilación escucha en http://localhost:3000 y admite la vari
 
 ## Procedencia
 Edición independiente extraída de la revisión de Lovable `24c23a23f15177b0c4686791ccbc3594df048955`. Comparte las fichas, lógica de negocio, integración con Gemini y pruebas de esa revisión. La entrada, navegación y configuración de compilación se adaptaron para ejecutar el asistente fuera del portfolio.
+
+### Cuota del proveedor
+
+El servidor reserva hasta 120 llamadas a Gemini por hora, incluidos los reintentos. Guarda únicamente sus marcas de tiempo en SQLite, por defecto en `~/.asistente-compras/quota.sqlite`. En contenedores configura `GEMINI_QUOTA_DB` en un volumen persistente. Los procesos que comparten ese archivo en un mismo host comparten la cuota. Para varios hosts con discos independientes, establece también el límite del proyecto en el proveedor. Si el contador no está disponible, la calculadora manual sigue funcionando.
