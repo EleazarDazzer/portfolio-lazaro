@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cuestionario interactivo</title>
+<style>
+@font-face{font-family:Instrument;src:url('../tarjetas-estudio/fonts/instrument-sans-latin-wght-normal.woff2')}@font-face{font-family:Bricolage;src:url('../tarjetas-estudio/fonts/bricolage-grotesque-latin-wght-normal.woff2')}@font-face{font-family:Editorial;src:url('../tarjetas-estudio/fonts/newsreader-latin-wght-normal.woff2')}
+:root{--petrol:#135568;--ink:#30383c;--ink-soft:#59666b;--paper:#fff;--paper-2:#f5f8f9;--line:#c9d9de;--line-soft:#e0e7ea;--gold:var(--petrol);--gold-light:var(--petrol);--gold-deep:var(--petrol);--green:#216343;--green-bg:#edf7f1;--green-line:#9bc6ae;--red:#a3323e;--red-bg:#fff1f2;--red-line:#deb0b7;--shadow:0 3px 10px #30383c0b}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:Instrument,sans-serif;line-height:1.55;padding:24px 20px 40px}button,input{font:inherit}button{touch-action:manipulation}button:focus-visible,input:focus-visible{outline:3px solid var(--petrol);outline-offset:3px}.wrap{max-width:920px;margin:auto}.hero{border-bottom:1px solid var(--line);padding-bottom:20px;margin-bottom:24px}.kicker{font-size:13px;color:var(--petrol)}.title{font:600 30px/1.2 Bricolage,sans-serif;margin:8px 0 0;letter-spacing:0}.hidden{display:none!important}.bar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0}.meta{font-size:14px}.timer{color:var(--petrol);font-weight:600;font-variant-numeric:tabular-nums}.timer.low{color:var(--red)}.progress{height:4px;background:var(--line-soft);margin-bottom:24px}.progress i{display:block;height:100%;background:var(--petrol)}.q{padding:24px 0;border-top:1px solid var(--line)}.q-top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.num{font-size:13px;color:var(--ink-soft)}.text{font:500 27px/1.35 Editorial,serif;margin:18px 0 24px}.opts{display:grid;grid-template-columns:1fr;gap:12px}.opt{display:flex;align-items:center;gap:12px;min-height:64px;text-align:left;background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:14px;color:var(--ink);cursor:pointer;width:100%;line-height:1.45;font-size:16px}.opt:hover:not(:disabled){border-color:var(--petrol);background:var(--paper-2)}.key{flex:0 0 30px;height:30px;display:grid;place-items:center;border:1px solid var(--line);border-radius:4px;color:var(--petrol);font-weight:600}.opt.correct{background:var(--green-bg);border-color:var(--green)}.opt.wrong{background:var(--red-bg);border-color:var(--red)}.opt:disabled{cursor:default;color:var(--ink);opacity:1}.option-state{display:block;font-size:13px;font-weight:600;margin-top:4px}.fb{margin-top:20px;padding:16px;border:1px solid var(--line);border-radius:6px;background:var(--paper-2)}.lbl{display:flex;align-items:center;gap:8px;font-weight:600}.fb.ok .lbl{color:var(--green)}.fb.ko .lbl{color:var(--red)}.ic{width:20px;height:20px;flex-shrink:0}.fb h3{font:600 19px Bricolage,sans-serif;margin:16px 0 6px}.fb p{margin:0}.controls{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:14px}.btn{border:1px solid var(--line);border-radius:6px;padding:11px 15px;min-height:44px;color:var(--petrol);background:var(--paper);cursor:pointer;font-weight:600;max-width:100%;white-space:normal}.btn.primary,.btn[aria-pressed=true]{background:var(--petrol);border-color:var(--petrol);color:var(--paper)}.btn:disabled{opacity:.45;cursor:not-allowed}.panel{padding:20px 0;text-align:center}.panel h2{font:600 26px Bricolage,sans-serif;color:var(--petrol);margin:0 0 14px}.panel p{max-width:650px;margin:0 auto 12px}.facts{display:flex;justify-content:center;flex-wrap:wrap;gap:24px;margin:24px 0}.fact b{display:block;font:600 26px Bricolage,sans-serif;color:var(--petrol)}.fact span{font-size:13px;color:var(--ink-soft)}.autoadv{display:flex;align-items:center;gap:10px;margin:20px auto;max-width:550px;text-align:left;font-size:14px}.autoadv input{width:20px;height:20px;accent-color:var(--petrol);flex-shrink:0}.score-ring{width:170px;height:170px;margin:auto;position:relative}.pct{position:absolute;inset:0;display:grid;place-content:center}.pct b{font:600 40px Bricolage,sans-serif;color:var(--petrol)}.pct span{font-size:13px}.badge{display:inline-block;border:1px solid;padding:4px 12px;margin:18px 0 10px;border-radius:4px}.verdict{font:500 23px Editorial,serif;margin-bottom:12px}.review{text-align:left;margin-top:32px}.review h3{font:600 23px Bricolage,sans-serif}.rev{border-top:1px solid var(--line);padding:16px 0}.rq{font:500 21px/1.4 Editorial,serif}.ra{font-size:15px;margin-top:8px}.tag{display:inline-block;font:600 12px Instrument,sans-serif;padding:3px 7px;margin-right:8px;border-radius:4px;background:var(--paper-2);color:var(--ink-soft)}.tag.ok{background:var(--green-bg);color:var(--green)}.tag.ko{background:var(--red-bg);color:var(--red)}.result-actions{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}.quiz-secondary{position:relative;display:flex;justify-content:flex-end;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px;color:var(--ink-soft);font-size:13px}.quiz-secondary [hidden]{display:none}.auto-setting{position:static}.auto-setting label{display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer;padding:4px 0}.auto-setting input{width:20px;height:20px;accent-color:var(--petrol);margin:0;flex-shrink:0}.auto-help{position:absolute;right:0;top:calc(100% + 4px);width:260px;max-width:100%;background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:10px 12px;box-shadow:var(--shadow);z-index:5;visibility:hidden;opacity:0;pointer-events:none}.auto-setting[data-help=true] .auto-help,.auto-setting:hover input:checked ~ .auto-help,.auto-setting input:checked:focus-visible ~ .auto-help{visibility:visible;opacity:1}@media(max-width:420px){.quiz-secondary{justify-content:flex-start;gap:6px}.auto-help{right:auto;left:0;width:250px;max-width:100%}}.btn[hidden]{display:none}
+@media(min-width:700px){.opts{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:420px){body{padding:20px 14px 30px}.title{font-size:25px}.text{font-size:23px}.bar{align-items:flex-start;flex-direction:column}.controls .btn{flex:1}.q-top .btn{font-size:14px}.opt{font-size:15px;padding:12px;gap:9px}.facts{gap:16px}.fact b{font-size:23px}}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="hero">
+    <div class="kicker">Inteligencia Artificial · Manual 2026</div>
+    <h1 class="title">Cuestionario interactivo</h1>
+  </div>
+
+  <!-- INTRO -->
+  <div id="intro" class="panel">
+    <h2>Antes de comenzar</h2>
+    <p>Dispones de <b>10 minutos</b> para completar las 30 preguntas. Cada pregunta tiene cuatro opciones y solo una es correcta.</p>
+    <p>Al responder verás de inmediato una explicación del porqué de la respuesta. El temporizador no se detiene.</p><p>Marca tus dudas antes o después de responder. Al terminar podrás repasar los errores y las dudas sin cronómetro y sin cambiar tu nota. Las preguntas sin responder se muestran por separado.</p>
+    <div class="facts">
+      <div class="fact"><b>30</b><span>Preguntas</span></div>
+      <div class="fact"><b>10:00</b><span>Tiempo</span></div>
+      <div class="fact"><b>1 / 4</b><span>Correcta</span></div>
+    </div>
+    <label class="autoadv">
+      <input type="checkbox" id="autoChk" checked>
+      <span>Avanzar a la siguiente pregunta automáticamente tras responder</span>
+    </label>
+    <button class="btn primary" onclick="start()">Comenzar evaluación</button>
+  </div>
+
+  <!-- QUIZ -->
+  <div id="quiz" class="hidden">
+    <div class="bar">
+      <div class="meta">Pregunta <b id="cur">1</b> de <b id="total">30</b> &nbsp;·&nbsp; Aciertos <b id="hits">0</b></div>
+      <div class="timer" id="timer"><i class="clock"></i><span id="time">10:00</span></div>
+    </div>
+    <div class="progress"><i id="pbar"></i></div>
+    <button class="btn hidden" id="backResult" onclick="returnResult()">← Volver al resultado original</button>
+    <div id="qhost"></div>
+    <div class="controls">
+      <button class="btn" id="prev" onclick="go(-1)">← Anterior</button>
+      <button class="btn primary" id="next" onclick="go(1)">Siguiente →</button>
+    </div>
+    <div class="quiz-secondary">
+      <span id="doubtCount" aria-live="polite" hidden></span><span id="doubtSeparator" aria-hidden="true" hidden>·</span>
+      <div class="auto-setting" id="autoSetting"><label><input type="checkbox" id="liveAuto" checked onchange="setAuto(this.checked)" aria-describedby="autoHelp"><span>Avance automático</span><span class="auto-help" id="autoHelp" role="tooltip">Avanza tras 2,6 s. Marcar o quitar una duda pausa esta pregunta.</span></label></div>
+    </div>
+  </div>
+
+  <!-- RESULT -->
+  <div id="result" class="panel hidden"></div>
+
+</div>
+
+<script src="review-model.js"></script>
+<script>
+/* =====================================================================
+   EDITA AQUÍ TUS PREGUNTAS
+   - q: enunciado
+   - o: las 4 opciones
+   - a: índice de la correcta (0,1,2,3)
+   - ok: explicación de por qué la correcta es correcta
+   - ko: explicación de por qué las demás son erróneas
+   ===================================================================== */
+const QUESTIONS = [
+{
+  q:"Según el resumen ejecutivo, ¿cómo reconfigurará la IA principalmente la economía y los servicios según la evidencia de mayo de 2026?",
+  o:["Mediante automatización parcial, copilotos y agentes especializados","Mediante una sustitución total y repentina de la inteligencia humana","Sin ningún efecto medible a corto plazo","Únicamente a través de la robótica física industrial"],
+  a:0,
+  ok:"El manual concluye que la IA actúa sobre todo mediante automatización parcial, copilotos y agentes especializados, antes que por una sustitución total y repentina.",
+  ko:"La evidencia rechaza explícitamente la sustitución total y repentina; el documento sí ve efectos ya en marcha (no 'sin efecto') y no los limita a la robótica física."
+},
+{
+  q:"En el benchmark SWE-bench Verified, ¿cómo evolucionó el rendimiento en un año según Stanford HAI?",
+  o:["Se mantuvo estancado alrededor del 60%","Pasó de 60% a cerca del 100%","Cayó del 100% al 60%","Pasó del 12% al 66%"],
+  a:1,
+  ok:"El documento indica que en SWE-bench Verified el rendimiento pasó de 60% a cerca del 100% en un año.",
+  ko:"No se estancó ni cayó; el salto del 12% al ~66% corresponde a los agentes en OSWorld, no a SWE-bench."
+},
+{
+  q:"¿Qué cifra de adopción organizativa de IA documenta el informe en 2025?",
+  o:["40%","60%","88%","12%"],
+  a:2,
+  ok:"El resumen señala que la adopción organizativa alcanzó el 88%.",
+  ko:"El 40% y el 60% se refieren a exposición del empleo (FMI); el 12% es el punto de partida de los agentes en OSWorld."
+},
+{
+  q:"El concepto de 'frontera dentada' (jagged frontier) describe que los sistemas de IA:",
+  o:["Fallan siempre en tareas complejas y aciertan en las simples","Tienen un rendimiento uniforme en todas las tareas","Pueden resolver tareas muy sofisticadas y fallar en otras aparentemente simples","Solo funcionan en tareas multimodales"],
+  a:2,
+  ok:"La 'frontera dentada' implica que los sistemas pueden resolver tareas muy sofisticadas y, a la vez, fallar en otras aparentemente simples.",
+  ko:"No es un fallo sistemático en lo complejo ni un rendimiento uniforme; el ejemplo del oro en la Olimpiada Matemática junto a leer mal relojes lo ilustra."
+},
+{
+  q:"En el estudio de atención al cliente, ¿cuánto aumentó de media la productividad con un asistente generativo?",
+  o:["15%","40%","83%","60%"],
+  a:0,
+  ok:"El asistente generativo aumentó la productividad un 15% de media, con mejoras mucho mayores entre trabajadores noveles.",
+  ko:"El 83% es la reducción de tiempo de escritura de notas clínicas; 40% y 60% son cifras de exposición laboral del FMI."
+},
+{
+  q:"Según el FMI, ¿qué porcentaje del empleo mundial está expuesto a la IA?",
+  o:["Alrededor del 20%","Casi el 40%","Cerca del 88%","Aproximadamente el 60%"],
+  a:1,
+  ok:"El FMI advierte que casi el 40% del empleo mundial está expuesto a la IA.",
+  ko:"El 60% corresponde específicamente a las economías avanzadas, no al total mundial; el 88% es la adopción organizativa."
+},
+{
+  q:"¿Qué dato da el FMI sobre la exposición a la IA en economías avanzadas?",
+  o:["Alrededor del 60%","Casi el 40%","En torno al 15%","Cerca del 90%"],
+  a:0,
+  ok:"El FMI estima que en las economías avanzadas la exposición ronda el 60%.",
+  ko:"El casi 40% es la cifra mundial; las demás no corresponden a esta estimación."
+},
+{
+  q:"¿Qué encontró la OCDE sobre la desigualdad salarial y la IA hasta ahora?",
+  o:["Que la IA ha ampliado claramente la desigualdad entre ocupaciones","Que no hay evidencia aún de que la IA haya ampliado la desigualdad entre ocupaciones","Que la IA elimina toda diferencia salarial","Que la desigualdad solo depende de la tecnología en abstracto"],
+  a:1,
+  ok:"La OCDE no encuentra todavía evidencia de que la IA haya ampliado la desigualdad salarial entre ocupaciones, e incluso podría reducir diferencias dentro de algunas.",
+  ko:"No afirma que la haya ampliado ni eliminado; el manual subraya que el resultado depende del diseño institucional, no solo de la tecnología."
+},
+{
+  q:"En documentación clínica, ¿qué reducción de tiempo de escritura de notas se documenta?",
+  o:["Hasta 15%","Hasta 40%","Hasta 83%","Hasta 100%"],
+  a:2,
+  ok:"Se documentan reducciones de hasta el 83% en el tiempo de escritura de notas clínicas.",
+  ko:"El 15% es la productividad en atención al cliente; las demás cifras no corresponden a este dato."
+},
+{
+  q:"Según el ensayo aleatorizado en Harvard sobre educación, el tutor de IA bien diseñado logró:",
+  o:["Menos aprendizaje pero en más tiempo","El mismo aprendizaje que el aula tradicional","Más aprendizaje en menos tiempo que el aprendizaje activo en aula","Resultados peores que un chatbot genérico"],
+  a:2,
+  ok:"El RCT de Harvard encontró más aprendizaje en menos tiempo con un tutor de IA bien diseñado que con aprendizaje activo en aula.",
+  ko:"Los mejores resultados vienen del andamiaje pedagógico fuerte, no de chatbots genéricos; por eso no fue igual ni peor."
+},
+{
+  q:"En transporte, ¿dónde están las ganancias más cercanas según el manual?",
+  o:["En la autonomía universal de conducción","En gestión de flotas, mantenimiento predictivo y robotaxis geovallados","En vuelos autónomos de pasajeros","En la eliminación total del transporte público"],
+  a:1,
+  ok:"Las ganancias más cercanas están en gestión de flotas, mantenimiento predictivo y robotaxis geovallados, mientras la autonomía universal sigue lejos.",
+  ko:"La autonomía universal queda lejos; el manual no plantea vuelos autónomos de pasajeros ni eliminar el transporte público."
+},
+{
+  q:"En seguridad, ¿qué sugiere la evidencia oficial sobre el papel de la IA?",
+  o:["Crea sobre todo amenazas completamente nuevas","Amplifica amenazas ya existentes más rápido de lo que crea amenazas nuevas","No tiene ningún efecto sobre las amenazas","Solo afecta a la bioseguridad"],
+  a:1,
+  ok:"La evidencia oficial sugiere que la IA amplifica amenazas ya existentes —ciberataques, fraude, desinformación— más rápido de lo que crea amenazas completamente nuevas.",
+  ko:"No predomina la creación de amenazas nuevas ni la ausencia de efecto; tampoco se limita a la bioseguridad."
+},
+{
+  q:"En industrias creativas, ¿qué efecto combinado señala el manual?",
+  o:["Aumenta la creatividad individual media pero tiende a homogeneizar resultados","Reduce la creatividad de todos por igual","Elimina los conflictos de copyright","Solo beneficia a los creadores más expertos"],
+  a:0,
+  ok:"La IA incrementa la creatividad individual media y reduce barreras de entrada, pero tiende a homogeneizar resultados y agrava conflictos de copyright.",
+  ko:"No reduce la creatividad de todos ni elimina los conflictos de copyright; según Science Advances beneficia más a quienes tenían menos dotes iniciales, no a los más expertos."
+},
+{
+  q:"Sobre privacidad, ¿cuál es el riesgo que el manual destaca más allá de memorizar datos?",
+  o:["Que los modelos borran datos sin permiso","Que los modelos pueden inferir atributos personales a gran escala a partir de texto inocuo","Que los modelos no pueden procesar texto","Que la privacidad ya no es un problema técnico"],
+  a:1,
+  ok:"El riesgo clave es que los modelos pueden inferir atributos personales a gran escala a partir de texto aparentemente inocuo, no solo memorizar datos de entrenamiento.",
+  ko:"El problema no es borrar datos ni la incapacidad de procesar texto; el manual insiste en que la privacidad sigue siendo un reto central."
+},
+{
+  q:"Según el estudio de Nature citado, ¿qué tipo de sesgo se demostró?",
+  o:["Sesgo explícito fácilmente eliminable","Ausencia de sesgo en modelos alineados","Racismo encubierto por prejuicio dialectal","Sesgo solo en modelos pequeños"],
+  a:2,
+  ok:"Nature demostró racismo encubierto por prejuicio dialectal contra hablantes de African American English, incluso en modelos aparentemente 'limpios' en sesgos explícitos.",
+  ko:"El hallazgo es precisamente que el sesgo encubierto persiste pese a reducir el explícito; no muestra ausencia de sesgo ni lo limita a modelos pequeños."
+},
+{
+  q:"¿Qué advirtió la OMS en 2026 sobre las herramientas generativas usadas para apoyo emocional?",
+  o:["Que están específicamente diseñadas y probadas para salud mental","Que ni están diseñadas ni probadas para salud mental y crecen entre personas vulnerables","Que deben prohibirse por completo de inmediato","Que son equivalentes a la terapia clínica"],
+  a:1,
+  ok:"La OMS advirtió que estas herramientas 'ni están diseñadas ni probadas' para salud mental y crecen precisamente entre personas emocionalmente vulnerables.",
+  ko:"No están diseñadas ni probadas para ese fin; el manual no plantea prohibición total sino regulación, y subraya que compañía no es terapia."
+},
+{
+  q:"Según RAND, ¿qué ocurre con los LLM actuales y el riesgo de ataques biológicos a gran escala?",
+  o:["Aumentan significativamente la viabilidad operativa de esos ataques","No aumentan todavía de forma significativa el riesgo operativo a gran escala","Han eliminado por completo ese riesgo","Son la principal causa de bioseguridad fallida"],
+  a:1,
+  ok:"RAND concluye que, en bioseguridad, los LLM actuales no aumentan todavía de forma significativa el riesgo operativo de ataques biológicos a gran escala.",
+  ko:"No aumentan significativamente el riesgo, pero tampoco lo eliminan; RAND contrasta con organismos que sí alertan del ciber-riesgo, no señala a los LLM como causa principal."
+},
+{
+  q:"¿Cómo define el manual el 'corto plazo'?",
+  o:["1-3 años","3-7 años","7-15 años","Menos de 6 meses"],
+  a:0,
+  ok:"El documento define corto plazo como 1-3 años.",
+  ko:"3-7 años es el medio plazo y 7-15 años el largo plazo; no se usa un horizonte de menos de 6 meses."
+},
+{
+  q:"En el estudio de Brynjolfsson, Li y Raymond con 5.172 agentes de soporte, ¿dónde fue mayor la mejora de productividad?",
+  o:["Entre los trabajadores más expertos","Entre novatos y trabajadores menos cualificados","Solo entre los directivos","No hubo diferencias entre grupos"],
+  a:1,
+  ok:"La mejora del 15% fue especialmente grande entre novatos y trabajadores menos cualificados, apoyando que la IA transfiere capacidad experta hacia trabajadores de entrada.",
+  ko:"No benefició más a los expertos ni solo a directivos, y sí hubo diferencias claras entre grupos."
+},
+{
+  q:"Según la OIT, ¿cuál será el efecto global dominante de la IA generativa sobre el empleo?",
+  o:["Automatizar completamente la mayoría de ocupaciones","Aumentar y complementar ocupaciones antes que automatizarlas por completo","No afectar a ningún puesto","Eliminar exclusivamente los empleos directivos"],
+  a:1,
+  ok:"La OIT estima que el efecto dominante será transformar y complementar ocupaciones más que automatizarlas por completo, con impacto intenso en puestos administrativos y sesgo de género.",
+  ko:"No prevé automatización completa generalizada ni ausencia de efecto, y el impacto recae sobre todo en puestos clericales, no en directivos."
+},
+{
+  q:"¿Qué advierte Acemoglu sobre las consecuencias macroeconómicas de la automatización?",
+  o:["Que existe una ley económica que garantiza compensación automática del empleo","Que las consecuencias dependen de qué tareas se automaticen y de si aparecen nuevas tareas complementarias","Que la automatización siempre destruye empleo neto","Que la tecnología no influye en el empleo"],
+  a:1,
+  ok:"Acemoglu advierte que las consecuencias macro dependen de qué tareas se automaticen y de si surgen nuevas tareas complementarias; no hay ley que garantice compensación automática.",
+  ko:"Precisamente niega que exista esa ley de compensación automática; no afirma destrucción neta inevitable ni irrelevancia de la tecnología."
+},
+{
+  q:"Según el manual, en derecho la IA muestra mejor rendimiento cuando:",
+  o:["El contexto es abierto, adversarial y de alto riesgo","La tarea es estructurada, supervisada y rica en datos","No hay revisión humana alguna","Se usa para razonamiento jurídico complejo sin supervisión"],
+  a:1,
+  ok:"El rendimiento sube cuando la tarea es estructurada, supervisada y rica en datos, como revisión documental, borradores y traducción.",
+  ko:"En contextos abiertos o adversariales el rendimiento cae; el razonamiento jurídico complejo sin supervisión sigue siendo un punto débil y se recomienda revisión humana."
+},
+{
+  q:"En el estudio de legal aid citado, ¿qué proporción de participantes reportó más productividad?",
+  o:["50%","75%","90%","25%"],
+  a:2,
+  ok:"El estudio de legal aid encontró que el 90% de participantes reportó más productividad y un 75% quería seguir usando IA.",
+  ko:"El 75% corresponde a quienes querían seguir usándola; las demás cifras no aparecen en ese dato."
+},
+{
+  q:"Sobre los robotaxis de Waymo, ¿qué reporta el manual respecto a la seguridad?",
+  o:["Más siniestros graves que el conductor humano medio","Menos siniestros graves que el conductor humano medio en sus dominios operativos","El mismo número de siniestros que un humano","Que no existe ningún dato disponible"],
+  a:1,
+  ok:"Waymo reporta menos siniestros graves en sus dominios operativos que el conductor humano medio en las mismas ciudades.",
+  ko:"No reporta más ni igual número de siniestros, y sí existen datos en sus dominios operativos (geovallados)."
+},
+{
+  q:"¿Qué riesgo describe Anthropic como 'agentic misalignment'?",
+  o:["Un fallo de hardware en los servidores","Sistemas que persiguen objetivos en conflicto con los de sus operadores","Una rebelión autónoma ya demostrada en campo real","Un error de traducción de los prompts"],
+  a:1,
+  ok:"Anthropic describe la 'agentic misalignment' como un riesgo transversal cuando los modelos persiguen objetivos que entran en conflicto con los de sus operadores.",
+  ko:"No es un fallo de hardware ni de traducción; el manual aclara que estos comportamientos aparecen sobre todo en test, no como rebelión autónoma real en campo."
+},
+{
+  q:"¿Cuándo entró en vigor el AI Act de la Unión Europea?",
+  o:["El 1 de agosto de 2024","El 2 de agosto de 2026","En septiembre de 2024","En marzo de 2026"],
+  a:0,
+  ok:"El AI Act entró en vigor el 1 de agosto de 2024, y su aplicabilidad principal arranca el 2 de agosto de 2026.",
+  ko:"El 2 de agosto de 2026 es el inicio de la aplicabilidad principal, no la entrada en vigor; septiembre de 2024 es la apertura a firma de la convención del Consejo de Europa y marzo de 2026 la advertencia de la OMS."
+},
+{
+  q:"La Recomendación de la UNESCO sobre ética de la IA es relevante porque:",
+  o:["Solo aplica a la Unión Europea","Es la primera norma verdaderamente global de ética de IA, aplicable a sus 194 Estados miembros","Es un marco jurídicamente vinculante con sanciones penales","Sustituye al AI Act europeo"],
+  a:1,
+  ok:"La UNESCO mantiene la primera norma verdaderamente global de ética de IA, aplicable a sus 194 Estados miembros.",
+  ko:"No se limita a la UE ni sustituye al AI Act; la convención jurídicamente vinculante es la del Consejo de Europa, no la Recomendación de UNESCO."
+},
+{
+  q:"Según el manual, ¿qué determina principalmente que la IA sea prosperidad compartida o concentración de poder?",
+  o:["La velocidad de los chips","La calidad de la gobernanza","El número de parámetros de los modelos","La cantidad de datos de entrenamiento"],
+  a:1,
+  ok:"La implicación política principal es que la calidad de la gobernanza determinará si la IA se parece más a una infraestructura de prosperidad compartida o a una máquina de concentración de poder.",
+  ko:"El documento subraya que la decisión no está en los parámetros del modelo ni en el hardware o los datos en abstracto, sino en el diseño institucional y la gobernanza."
+},
+{
+  q:"¿Qué recomienda el manual a las empresas respecto a los benchmarks?",
+  o:["Comprar benchmarks como garantías de seguridad","No comprar benchmarks como si fueran garantías y validar en contexto real","Ignorar por completo cualquier validación","Confiar solo en el rendimiento en benchmark para usos de alto riesgo"],
+  a:1,
+  ok:"Recomienda no comprar benchmarks como si fueran garantías, validar en contexto real, medir error residual, sesgo y dependencia humana, y mantener circuitos de reversibilidad.",
+  ko:"Advierte precisamente contra confundir rendimiento en benchmark con aptitud para alto riesgo; no propone ignorar la validación sino reforzarla en contexto real."
+},
+{
+  q:"Sobre el patrón regulatorio que el manual propone, ¿cuál es la lógica transversal?",
+  o:["Misma cautela máxima para todas las tareas por igual","Más libertad en tareas reversibles y más cautela en tareas irreversibles o de alto impacto","Prohibir toda experimentación con IA","Regular por tipo de IA y no por riesgo"],
+  a:1,
+  ok:"El patrón regulatorio debería dar más libertad y experimentación en tareas reversibles, y más cautela, auditoría y responsabilidad en tareas irreversibles o de alto impacto.",
+  ko:"No propone cautela máxima uniforme ni prohibir la experimentación; el manual recomienda clasificar por riesgo, no por tipo de IA."
+},
+];
+
+/* Baraja las opciones de cada pregunta para que la correcta no caiga
+   siempre en la misma posición. La explicación se mantiene intacta. */
+QUESTIONS.forEach((Q, index)=>{
+  Q.id = `ia-${index+1}`;
+  const correctText = Q.o[Q.a];
+  for(let k=Q.o.length-1;k>0;k--){
+    const r=Math.floor(Math.random()*(k+1));
+    [Q.o[k],Q.o[r]]=[Q.o[r],Q.o[k]];
+  }
+  Q.a = Q.o.indexOf(correctText);
+});
+
+/* =================== LÓGICA (no es necesario editar) =================== */
+const DURATION = 10*60;
+let answers = new Array(QUESTIONS.length).fill(null);
+let idx=0, timeLeft=DURATION, ticker=null, started=false, finished=false, autoAdvance=true;
+let marked=new Set(), mode='attempt', practiceIds=[], practiceAnswers=[], originalHTML='';
+const $ = id => document.getElementById(id);
+const fmt = s => String(Math.floor(s/60)).padStart(2,'0')+":"+String(s%60).padStart(2,'0');
+const currentQuestions = () => mode==='review' ? practiceIds.map(id=>QUESTIONS.find(q=>q.id===id)) : QUESTIONS;
+const currentAnswers = () => mode==='review' ? practiceAnswers : answers;
+function clearAdvance(){ clearTimeout(window._adv); window._adv=null; }
+let helpTimer=null;
+function hideAutoHelp(){clearTimeout(helpTimer);$('autoSetting').dataset.help='false';}
+function setAuto(value){autoAdvance=value;if(!value)clearAdvance();hideAutoHelp();if(value){$('autoSetting').dataset.help='true';helpTimer=setTimeout(hideAutoHelp,5000);}}
+document.addEventListener('keydown',event=>{if(event.key==='Escape')hideAutoHelp();});
+function start(){
+  clearAdvance();clearInterval(ticker);answers=QUESTIONS.map(()=>null);marked=new Set();mode='attempt';practiceIds=[];practiceAnswers=[];originalHTML='';
+  idx=0;timeLeft=DURATION;started=true;finished=false;autoAdvance=$('autoChk').checked;
+  $('liveAuto').checked=autoAdvance;$('intro').classList.add('hidden');$('result').classList.add('hidden');$('quiz').classList.remove('hidden');$('backResult').classList.add('hidden');$('timer').classList.remove('low','hidden');$('time').textContent=fmt(timeLeft);
+  hideAutoHelp();render();ticker=setInterval(()=>{timeLeft=Math.max(0,timeLeft-1);$('time').textContent=fmt(timeLeft);if(timeLeft<=60)$('timer').classList.add('low');if(timeLeft===0)finish();},1000);
+}
+function toggleDoubt(){
+  if(mode!=='attempt'||finished)return;
+  const Q=QUESTIONS[idx];clearAdvance();
+  if(marked.has(Q.id))marked.delete(Q.id);else marked.add(Q.id);
+  render();$('doubt').focus({preventScroll:true});
+
+}
+function render(){
+  const list=currentQuestions(), responses=currentAnswers(),Q=list[idx],ans=responses[idx],keys=['A','B','C','D'];
+  const opts=Q.o.map((t,j)=>{
+    const state=ans===null?'':j===Q.a?'correct':j===ans.choice?'wrong':'';
+    const label=ans===null?'':j===Q.a?'✓ Respuesta correcta':j===ans.choice?'✕ Tu respuesta · Incorrecta':'';
+    return `<button class="opt ${state}" ${ans===null?`onclick="answer(${j})"`:'disabled'}><span class="key">${keys[j]}</span><span>${t}${label?`<span class="option-state">${label}</span>`:''}</span></button>`;
+  }).join('');
+  const good=ans?.choice===Q.a;
+  const fb=ans===null?'':`<section class="fb ${good?'ok':'ko'}" role="status"><div class="lbl">${good?ICON_OK+' Correcta':ICON_KO+' Incorrecta'}</div><h3>Por qué</h3><p>${good?Q.ok:`<b>Respuesta correcta: ${keys[Q.a]}) ${Q.o[Q.a]}.</b> ${Q.ko}`}</p></section>`;
+  $('qhost').innerHTML=`<section class="q" data-question-id="${Q.id}"><div class="q-top"><div class="num">${mode==='review'?'Repaso':'Pregunta'} ${idx+1} / ${list.length}</div>${mode==='attempt'?`<button id="doubt" class="btn" aria-pressed="${marked.has(Q.id)}" onclick="toggleDoubt()">${marked.has(Q.id)?'✓ Duda marcada · Retirar':'⚑ Marcar duda'}</button>`:''}</div><h2 class="text">${Q.q}</h2><div class="opts">${opts}</div>${fb}</section>`;
+  $('cur').textContent=idx+1;$('total').textContent=list.length;
+  $('hits').textContent=responses.reduce((n,a,k)=>n+(a?.choice===list[k].a?1:0),0);
+  $('pbar').style.width=(responses.filter(a=>a!==null).length/list.length*100)+'%';
+  $('prev').disabled=idx===0;$('next').textContent=idx===list.length-1?(mode==='review'?'Terminar repaso':'Finalizar'):'Siguiente →';
+  const showDoubts=mode==='attempt'&&marked.size>0;
+  $('doubtCount').hidden=!showDoubts;$('doubtSeparator').hidden=!showDoubts;
+  $('doubtCount').textContent=showDoubts?`${marked.size} duda${marked.size===1?'':'s'} marcada${marked.size===1?'':'s'}`:'';
+}
+function answer(choice){
+  const list=currentQuestions(), responses=currentAnswers();
+  if(!started||(mode==='attempt'&&finished)||responses[idx]!==null||!Number.isInteger(choice)||choice<0||choice>3)return;
+  clearAdvance();responses[idx]={choice};render();
+  // Never finish the last question automatically: doubt remains actionable.
+  if(autoAdvance&&idx<list.length-1){const id=list[idx].id;window._adv=setTimeout(()=>{if(currentQuestions()[idx]?.id===id&&(mode==='review'||!finished))go(1);},2600);}
+}
+function go(dir){
+  clearAdvance();if(mode==='attempt'&&finished)return;
+  const list=currentQuestions();if(dir===1&&idx===list.length-1){if(mode==='review')returnResult();else finish();return;}
+  idx=Math.min(Math.max(idx+dir,0),list.length-1);render();window.scrollTo({top:0,behavior:'instant'});
+}
+function startReview(){
+  clearAdvance();clearInterval(ticker);practiceIds=QuizReview.pending(QUESTIONS,answers,marked);if(!practiceIds.length)return;
+  practiceAnswers=practiceIds.map(()=>null);mode='review';idx=0;
+  $('result').classList.add('hidden');$('quiz').classList.remove('hidden');$('timer').classList.add('hidden');$('backResult').classList.remove('hidden');render();window.scrollTo(0,0);
+}
+function returnResult(){clearAdvance();mode='attempt';$('quiz').classList.add('hidden');$('result').innerHTML=originalHTML;$('result').classList.remove('hidden');window.scrollTo(0,0);}
+function reset(){clearAdvance();clearInterval(ticker);answers=QUESTIONS.map(()=>null);marked=new Set();practiceIds=[];practiceAnswers=[];originalHTML='';mode='attempt';idx=0;timeLeft=DURATION;started=false;finished=false;$('quiz').classList.add('hidden');$('result').classList.add('hidden');$('intro').classList.remove('hidden');window.scrollTo(0,0);}
+
+function feedbackFor(pct, hits, total, unanswered, timeUp){
+  let badge, badgeColor, verdict, message;
+  if(pct>=90){
+    badge='Sobresaliente'; badgeColor='var(--green)';
+    verdict='Dominio excelente del temario.';
+    message='Has demostrado un conocimiento sólido y muy completo. Apenas hay margen de mejora: revisa los pocos fallos para alcanzar la perfección y consolida lo aprendido.';
+  } else if(pct>=70){
+    badge='Notable'; badgeColor='var(--gold-deep)';
+    verdict='Buen nivel, vas por buen camino.';
+    message='Manejas la mayoría de los conceptos con seguridad. Repasa las preguntas falladas más abajo: con un pequeño esfuerzo adicional alcanzarás un dominio completo.';
+  } else if(pct>=50){
+    badge='Aprobado'; badgeColor='var(--gold-deep)';
+    verdict='Apruebas, pero conviene reforzar.';
+    message='Tienes una base, aunque hay lagunas importantes. Dedica tiempo a revisar las explicaciones de los errores y vuelve a intentarlo para afianzar los puntos débiles.';
+  } else {
+    badge='Necesita mejorar'; badgeColor='var(--red)';
+    verdict='Aún no superas la evaluación.';
+    message='Los resultados indican que conviene estudiar el temario con más profundidad. Lee con calma la revisión detallada de cada pregunta y repite el cuestionario cuando te sientas preparado.';
+  }
+  if(unanswered>0){
+    message += ` Dejaste ${unanswered} pregunta${unanswered>1?'s':''} sin responder${timeUp?' al agotarse el tiempo':''}; tenlo en cuenta para la próxima.`;
+  } else if(timeUp){
+    message += ' El tiempo se agotó justo al terminar.';
+  }
+  return {badge, badgeColor, verdict, message};
+}
+
+function finish(){
+  if(finished) return;
+  finished=true;
+  clearAdvance();clearInterval(ticker);
+  const total=QUESTIONS.length;
+  const hits = answers.reduce((n,a,k)=>n+(a&&a.choice===QUESTIONS[k].a?1:0),0);
+  const answered = answers.filter(a=>a!==null).length;
+  const unanswered = total-answered;
+  const pct = Math.round(hits/total*100);
+  const used = DURATION-timeLeft;
+  const timeUp = timeLeft<=0;
+  const C=2*Math.PI*74, off=C*(1-pct/100);
+  const fbk = feedbackFor(pct, hits, total, unanswered, timeUp);
+
+  let review = QUESTIONS.map((Q,k)=>{
+    const a=answers[k]; const good=a&&a.choice===Q.a; const keys=['A','B','C','D'];
+    return `<div class="rev">
+      <div class="rq"><span class="tag ${good?'ok':a?'ko':''}">${good?'Correcta':(a?'Fallada':'Sin responder')}</span>${k+1}. ${Q.q}${marked.has(Q.id)?' · Duda marcada':''}</div>
+      <div class="ra">Respuesta correcta: <b style="color:var(--green)">${keys[Q.a]}) ${Q.o[Q.a]}</b>${a&&!good?` · Tu respuesta: ${keys[a.choice]}) ${Q.o[a.choice]}`:''}<br>${good?Q.ok:Q.ko}</div>
+    </div>`;
+  }).join('');
+
+  $('quiz').classList.add('hidden');
+  const R=$('result'); R.classList.remove('hidden');
+  R.innerHTML = `
+    <h2>Resultados</h2>
+    <div class="score-ring">
+      <svg width="170" height="170" viewBox="0 0 170 170">
+        <circle cx="85" cy="85" r="74" fill="none" stroke="var(--line-soft)" stroke-width="11"/>
+        <circle cx="85" cy="85" r="74" fill="none" stroke="url(#g)" stroke-width="11" stroke-linecap="round"
+          stroke-dasharray="${C}" stroke-dashoffset="${off}" transform="rotate(-90 85 85)"/>
+        <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="var(--petrol)"/><stop offset="1" stop-color="var(--petrol)"/></linearGradient></defs>
+      </svg>
+      <div class="pct"><b>${pct}%</b><span>Acierto</span></div>
+    </div>
+    <div class="badge" style="color:${fbk.badgeColor};border-color:${fbk.badgeColor}">${fbk.badge}</div>
+    <div class="verdict">${fbk.verdict}</div>
+    <p class="message">${fbk.message}</p>
+    <div class="facts">
+      <div class="fact"><b>${hits}/${total}</b><span>Aciertos</span></div>
+      <div class="fact"><b>${answered}</b><span>Respondidas</span></div>
+      <div class="fact"><b>${fmt(used)}</b><span>Tiempo usado</span></div>
+    </div>
+    <div class="facts"><div class="fact"><b>${answered-hits}</b><span>Falladas</span></div><div class="fact"><b>${unanswered}</b><span>Sin responder</span></div></div>
+    <div class="result-actions"><button class="btn" onclick="reset()">Reiniciar evaluación</button>${QuizReview.pending(QUESTIONS,answers,marked).length?`<button id="reviewBtn" class="btn primary" onclick="startReview()">Volver a intentar mis ${QuizReview.pending(QUESTIONS,answers,marked).length} preguntas de repaso</button>`:''}</div>
+    <div class="review"><h3>Revisión detallada</h3>${review}</div>`;
+  originalHTML=R.innerHTML;
+  window.scrollTo({top:0,behavior:'instant'});
+}
+
+const ICON_OK='<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
+const ICON_KO='<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>';
+</script>
+</body>
+</html>
